@@ -83,6 +83,11 @@ export function enqueueReview(questionId: string, review: WireReview): void {
   schedule(FLUSH_AFTER_MS)
 }
 
+/** Answers and review boxes that have not reached the server yet. */
+export function getPendingQueue(): { attempts: readonly QueuedAttempt[]; review: Readonly<Record<string, WireReview>> } {
+  return { attempts: queue.attempts, review: queue.review }
+}
+
 export function hasPendingAttempts(): boolean {
   return queue.attempts.length > 0 || Object.keys(queue.review).length > 0
 }

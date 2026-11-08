@@ -96,7 +96,7 @@ const toStats = (s: WireStats): QuestionStats => ({
   streak: s.streak,
   lastWrongAt: s.last_wrong_at,
 })
-const toReview = (r: WireReview): ReviewState => ({
+export const toReview = (r: WireReview): ReviewState => ({
   boxLevel: r.box_level,
   dueAt: r.due_at,
   lastConfidence: r.last_confidence,

@@ -1,5 +1,12 @@
 import { gradeChoice, loadAnswerKey } from '@/lib/answer-key'
-import { enqueueAttempt, enqueueReview, flushAttemptQueue, setQueueOwner } from '@/lib/attempt-queue'
+import {
+  enqueueAttempt,
+  enqueueReview,
+  flushAttemptQueue,
+  getPendingQueue,
+  hasPendingAttempts,
+  setQueueOwner,
+} from '@/lib/attempt-queue'
 import { importLocalLearnerDataOnce } from '@/lib/import-local-learner-data'
 import {
   LearnerApiError,
@@ -9,6 +16,7 @@ import {
   deleteVocabularyImage,
   deleteVocabularyTerm,
   fromReview,
+  toReview,
   fetchLearnerState,
   fetchMiniTests,
   postAttempt,
@@ -56,6 +64,31 @@ export function hydrateLearnerState(): Promise<void> {
   return hydrating
 }
 
+/**
+ * Answers that could not be sent yet (e.g. the server is unavailable) are still the learner's: lay them over the
+ * loaded state so a question just graded does not turn back into "not attempted", and say that they are waiting.
+ */
+async function showUnsentAnswers(): Promise<void> {
+  const pending = getPendingQueue()
+  const key = await loadAnswerKey().catch(() => null)
+  if (key) {
+    for (const attempt of pending.attempts) {
+      if (attempt.kind === 'question') {
+        const check = gradeChoice(key, attempt.question_id, attempt.selected_index)
+        if (check) countAnswerLocally(attempt.question_id, check.is_correct)
+      } else {
+        const isTrue = key.ox[`${attempt.question_id}#${attempt.statement_index}`]
+        if (isTrue !== undefined) countOxAnswerLocally(`${attempt.question_id}#${attempt.statement_index}`, (attempt.answer === 'O') === isTrue)
+      }
+    }
+  }
+  learnerStore.update((s) => ({
+    ...s,
+    review: { ...s.review, ...Object.fromEntries(Object.entries(pending.review).map(([id, wire]) => [id, toReview(wire)])) },
+  }))
+  notify(`풀이 기록 ${pending.attempts.length}개가 아직 서버에 저장되지 않았습니다. 잠시 후 자동으로 다시 보냅니다.`)
+}
+
 async function loadLearnerState(): Promise<void> {
   learnerStore.update((state) => ({ ...state, status: 'loading', error: null }))
   try {
@@ -66,6 +99,7 @@ async function loadLearnerState(): Promise<void> {
     const [state, history] = await Promise.all([fetchLearnerState(), fetchMiniTests()])
     learnerStore.update((current) => ({ ...current, ...state, history, status: 'ready', error: null }))
     void loadAnswerKey().catch(() => undefined) // warm up, so the first grading is instant
+    if (hasPendingAttempts()) await showUnsentAnswers()
   } catch {
     learnerStore.update((state) => ({
       ...state,
@@ -305,6 +339,15 @@ function countAnswerLocally(questionId: string, isCorrect: boolean): void {
   })
 }
 
+function countOxAnswerLocally(statementKey: string, isCorrect: boolean): void {
+  const before = learnerStore.getSnapshot().oxStats[statementKey]
+  recordOxStats(statementKey, {
+    attempts: (before?.attempts ?? 0) + 1,
+    wrong: (before?.wrong ?? 0) + (isCorrect ? 0 : 1),
+    lastAttemptAt: new Date().toISOString(),
+  })
+}
+
 /**
  * Grade one answer against the answer key in the browser and count it; the server receives it in a batch.
  * Falls back to grading on the server when the key could not be loaded. Throws when neither works.
@@ -353,12 +396,7 @@ export async function submitOxAnswer(
   const isTrue = (await loadAnswerKey()).ox[statementKey]
   if (isTrue === undefined) throw new Error('unknown O/X statement')
   const isCorrect = (answer === 'O') === isTrue
-  const before = learnerStore.getSnapshot().oxStats[statementKey]
-  recordOxStats(statementKey, {
-    attempts: (before?.attempts ?? 0) + 1,
-    wrong: (before?.wrong ?? 0) + (isCorrect ? 0 : 1),
-    lastAttemptAt: new Date().toISOString(),
-  })
+  countOxAnswerLocally(statementKey, isCorrect)
   enqueueAttempt({
     kind: 'ox',
     id: crypto.randomUUID(),

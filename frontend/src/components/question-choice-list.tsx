@@ -31,18 +31,25 @@ export function QuestionChoiceList({
         return (
           // On a phone the marker box goes under the choice (right-aligned) so the text keeps the full width.
           <li key={index} className="flex flex-col gap-0.5 md:flex-row md:items-start md:gap-1">
-            <button
-              type="button"
-              disabled={isChecked}
+            {/* Not a button: text inside a button cannot be selected, and the learner selects words here to save them. */}
+            <div
               role="radio"
               aria-checked={isSelected}
+              aria-disabled={isChecked}
+              tabIndex={isChecked ? -1 : 0}
               // Dragging over the text to select a word also ends in a click; that must not pick the choice.
               onClick={() => {
-                if (!window.getSelection()?.toString()) onSelect(index)
+                if (!isChecked && !window.getSelection()?.toString()) onSelect(index)
+              }}
+              onKeyDown={(event) => {
+                if (!isChecked && (event.key === ' ' || event.key === 'Enter')) {
+                  event.preventDefault()
+                  onSelect(index)
+                }
               }}
               className={cn(
-                'flex w-full min-w-0 items-start gap-3 rounded-lg border px-4 py-3 text-left text-base transition-colors md:flex-1 md:text-sm',
-                'disabled:cursor-default',
+                'flex w-full min-w-0 items-start gap-3 rounded-lg border px-4 py-3 text-left text-base transition-colors select-text outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:flex-1 md:text-sm',
+                isChecked ? 'cursor-default' : 'cursor-pointer',
                 !isChecked && 'hover:bg-accent/50',
                 // Before grading the row keeps its plain look; the radio in front shows the pick.
                 !isChecked && 'border-border',
@@ -62,7 +69,7 @@ export function QuestionChoiceList({
               </span>
               <span className="font-medium text-muted-foreground">{index + 1}.</span>
               <span data-term-source>{choice ? <HighlightedText text={choice} /> : '그림 참고'}</span>
-            </button>
+            </div>
             {questionId && (
               <div className="shrink-0 self-end md:self-auto md:pt-1">
                 <ChoiceMarkerBox questionId={questionId} choiceIndex={index} />

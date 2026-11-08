@@ -29,7 +29,8 @@ export function QuestionChoiceList({
         const isCorrectChoice = correctIndexes.includes(index)
 
         return (
-          <li key={index} className="flex items-start gap-1">
+          // On a phone the marker box goes under the choice (right-aligned) so the text keeps the full width.
+          <li key={index} className="flex flex-col gap-0.5 md:flex-row md:items-start md:gap-1">
             <button
               type="button"
               disabled={isChecked}
@@ -40,7 +41,7 @@ export function QuestionChoiceList({
                 if (!window.getSelection()?.toString()) onSelect(index)
               }}
               className={cn(
-                'flex min-w-0 flex-1 items-start gap-3 rounded-lg border px-4 py-3 text-left text-base transition-colors md:text-sm',
+                'flex w-full min-w-0 items-start gap-3 rounded-lg border px-4 py-3 text-left text-base transition-colors md:flex-1 md:text-sm',
                 'disabled:cursor-default',
                 !isChecked && 'hover:bg-accent/50',
                 // Before grading the row keeps its plain look; the radio in front shows the pick.
@@ -63,7 +64,7 @@ export function QuestionChoiceList({
               <span data-term-source>{choice ? <HighlightedText text={choice} /> : '그림 참고'}</span>
             </button>
             {questionId && (
-              <div className="shrink-0 pt-1">
+              <div className="shrink-0 self-end md:self-auto md:pt-1">
                 <ChoiceMarkerBox questionId={questionId} choiceIndex={index} />
               </div>
             )}

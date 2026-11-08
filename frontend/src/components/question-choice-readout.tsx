@@ -25,16 +25,23 @@ export function QuestionChoiceReadout({
         <li
           key={index}
           className={cn(
-            'flex items-start gap-2 rounded-md border px-3 py-2 text-base md:text-sm',
+            // On a phone the marker box goes under the text (right-aligned) so the text keeps the full width.
+            'flex flex-col gap-1 rounded-md border px-3 py-2 text-base md:flex-row md:items-start md:gap-2 md:text-sm',
             index === highlightIndex ? 'border-primary bg-accent' : 'border-border',
           )}
         >
-          <span className="font-medium text-muted-foreground">{index + 1}.</span>
-          <span data-term-source className="min-w-0 flex-1">
-            {choice ? <HighlightedText text={choice} /> : '그림 참고'}
-          </span>
-          {index === highlightIndex && highlightLabel && <Badge variant="secondary">{highlightLabel}</Badge>}
-          {questionId && <ChoiceMarkerBox questionId={questionId} choiceIndex={index} />}
+          <div className="flex min-w-0 flex-1 items-start gap-2">
+            <span className="font-medium text-muted-foreground">{index + 1}.</span>
+            <span data-term-source className="min-w-0 flex-1">
+              {choice ? <HighlightedText text={choice} /> : '그림 참고'}
+            </span>
+            {index === highlightIndex && highlightLabel && <Badge variant="secondary">{highlightLabel}</Badge>}
+          </div>
+          {questionId && (
+            <div className="-mb-1 self-end md:mb-0 md:self-auto">
+              <ChoiceMarkerBox questionId={questionId} choiceIndex={index} />
+            </div>
+          )}
         </li>
       ))}
     </ol>

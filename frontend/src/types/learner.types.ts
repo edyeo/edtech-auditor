@@ -7,6 +7,9 @@ export type QuestionMark = {
 }
 export type QuestionMarkMap = Record<string, QuestionMark>
 
+/** The free-text textbook page note ("30", "12-15", "p.30, 45" ...) of a question; keyed by question id. */
+export type QuestionPageMap = Record<string, string>
+
 export type QuestionStats = {
   attempts: number
   wrong: number

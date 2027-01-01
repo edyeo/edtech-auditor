@@ -13,6 +13,7 @@ import {
   deleteChoiceMark,
   deleteMark,
   deleteOxMark,
+  deletePage,
   deleteVocabularyImage,
   deleteVocabularyTerm,
   fromReview,
@@ -27,6 +28,7 @@ import {
   putChoiceMark,
   putMark,
   putOxMark,
+  putPage,
 } from '@/lib/learner.api'
 import { INITIAL_LEARNER_STATE, learnerStore, type LearnerState } from '@/lib/learner-state.store'
 import type {
@@ -217,6 +219,24 @@ async function flushMarkCount(
   } finally {
     wantedMarkCounts.delete(key)
     flushingMarks.delete(key)
+  }
+}
+
+/** Note (or, with null, clear) the textbook page of a question. Optimistic; a failed save restores the old page. */
+export async function setQuestionPage(questionId: string, page: string | null): Promise<void> {
+  const before = learnerStore.getSnapshot().pages[questionId] ?? null
+  if (page === before) return
+  const withPage = (s: LearnerState, value: string | null): LearnerState => {
+    const { [questionId]: _old, ...rest } = s.pages
+    return { ...s, pages: value === null ? rest : { ...rest, [questionId]: value } }
+  }
+  learnerStore.update((s) => withPage(s, page))
+  try {
+    if (page === null) await deletePage(questionId)
+    else await putPage(questionId, page)
+  } catch {
+    learnerStore.update((s) => withPage(s, before))
+    notify('페이지 메모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.')
   }
 }
 

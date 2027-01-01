@@ -23,6 +23,7 @@ from api.models.learner import (
     MiniTestSubmitResponse,
     ReviewState,
     SetMarkRequest,
+    SetPageRequest,
     UpdateVocabularyRequest,
     VocabularyImageOut,
     VocabularyTermOut,
@@ -100,6 +101,19 @@ async def remove_choice_mark(
     question_id: str, choice_index: Annotated[int, Path(ge=0)], learner_id: LearnerId, service: Service
 ) -> None:
     await service.remove_choice_mark(learner_id, question_id, choice_index)
+
+
+@router.put("/pages/{question_id}", response_model=SetPageRequest)
+async def set_page(
+    question_id: str, payload: SetPageRequest, learner_id: LearnerId, service: Service
+) -> SetPageRequest:
+    """Note the textbook page of a question (free text, 1-50 characters), replacing the earlier one; DELETE clears it."""
+    return SetPageRequest(page=await service.set_page(learner_id, question_id, payload.page))
+
+
+@router.delete("/pages/{question_id}", status_code=204)
+async def remove_page(question_id: str, learner_id: LearnerId, service: Service) -> None:
+    await service.remove_page(learner_id, question_id)
 
 
 @router.post("/vocabulary", response_model=VocabularyTermOut)

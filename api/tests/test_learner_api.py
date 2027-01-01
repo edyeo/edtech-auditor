@@ -416,6 +416,45 @@ async def test_choice_marker_input_is_validated(client, learner):
     assert (await client.put(f"/api/learner/choice-marks/{Q1}/0", json={"count": 1})).status_code == 401
 
 
+# ---- textbook page per question (문제별 메모) --------------------------------------------------------------
+
+
+async def put_page(client, learner, question_id, page):
+    return await client.put(f"/api/learner/pages/{question_id}", headers=learner, json={"page": page})
+
+
+async def test_a_question_keeps_one_page_that_can_be_changed_and_cleared(client, learner):
+    assert (await put_page(client, learner, Q1, " 12-15 ")).json() == {"page": "12-15"}  # trimmed
+    assert (await put_page(client, learner, Q1, "p.30, 45")).json() == {"page": "p.30, 45"}  # replaced, not added
+    await put_page(client, learner, Q2, "p.30, 45")
+
+    state = (await client.get("/api/learner/state", headers=learner)).json()
+    assert state["pages"] == {Q1: "p.30, 45", Q2: "p.30, 45"}
+
+    assert (await client.delete(f"/api/learner/pages/{Q1}", headers=learner)).status_code == 204
+    assert (await client.delete(f"/api/learner/pages/{Q1}", headers=learner)).status_code == 204  # idempotent
+    state = (await client.get("/api/learner/state", headers=learner)).json()
+    assert state["pages"] == {Q2: "p.30, 45"}
+
+
+async def test_pages_belong_to_one_account(client):
+    alice = {"Authorization": f"Bearer {access_token()}"}
+    bob = {"Authorization": f"Bearer {access_token()}"}
+    await put_page(client, alice, Q1, "7")
+    assert (await client.get("/api/learner/state", headers=bob)).json()["pages"] == {}
+
+
+async def test_page_input_is_validated(client, learner):
+    for bad in ("", "   ", "x" * 51, 12, None):
+        assert (await put_page(client, learner, Q1, bad)).status_code == 422
+    assert (await put_page(client, learner, Q1, "단원 3. 감리 " + "x" * 30)).status_code == 200
+    assert (await put_page(client, learner, "nope", "5")).status_code == 404
+    assert (await client.delete("/api/learner/pages/nope", headers=learner)).status_code == 404
+    assert (await client.put(f"/api/learner/pages/{Q1}", json={"page": "5"})).status_code == 401
+    pages = (await client.get("/api/learner/state", headers=learner)).json()["pages"]
+    assert list(pages) == [Q1]  # only the valid save; the refused ones changed nothing
+
+
 async def test_a_word_can_be_switched_off_and_saving_it_again_switches_it_on(client, learner):
     saved = (await add_term(client, learner, "주경로")).json()
     assert saved["active"] is True

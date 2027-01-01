@@ -86,6 +86,7 @@ class LearnerService:
             ox_marks=await self._repo.get_ox_marks(learner_id),
             vocabulary=await self._repo.get_vocabulary(learner_id),
             choice_marks=await self._repo.get_choice_marks(learner_id),
+            pages=await self._repo.get_pages(learner_id),
         )
 
     async def list_mini_tests(self, learner_id: UUID) -> list[MiniTestRecord]:
@@ -129,6 +130,19 @@ class LearnerService:
         self._require_statement(question_id, statement_index)
         async with self._session.begin():
             await self._repo.remove_ox_mark(learner_id, question_id, statement_index)
+
+    # ---- textbook pages ----------------------------------------------------------------------
+
+    async def set_page(self, learner_id: UUID, question_id: str, page: str) -> str:
+        self._require_question(question_id)
+        async with self._session.begin():
+            await self._repo.set_page(learner_id, question_id, page)
+        return page
+
+    async def remove_page(self, learner_id: UUID, question_id: str) -> None:
+        self._require_question(question_id)
+        async with self._session.begin():
+            await self._repo.remove_page(learner_id, question_id)
 
     # ---- vocabulary --------------------------------------------------------------------------
 

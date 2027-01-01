@@ -3,6 +3,7 @@ import type {
   MiniTestRecord,
   OxStats,
   OxStatsMap,
+  QuestionPageMap,
   QuestionMark,
   QuestionMarkMap,
   QuestionStats,
@@ -134,6 +135,7 @@ export async function fetchLearnerState(): Promise<{
   marks: QuestionMarkMap
   oxMarks: QuestionMarkMap
   choiceMarks: QuestionMarkMap
+  pages: QuestionPageMap
   vocabulary: VocabularyMap
   stats: QuestionStatsMap
   oxStats: OxStatsMap
@@ -145,6 +147,7 @@ export async function fetchLearnerState(): Promise<{
     marks: Record<string, WireMark>
     ox_marks: Record<string, WireMark>
     choice_marks: Record<string, WireMark>
+    pages: Record<string, string>
     vocabulary: Record<string, WireTerm>
     stats: Record<string, WireStats>
     ox_stats: Record<string, WireOxStats>
@@ -156,6 +159,7 @@ export async function fetchLearnerState(): Promise<{
     marks: mapValues(raw.marks, toMark),
     oxMarks: mapValues(raw.ox_marks, toMark),
     choiceMarks: mapValues(raw.choice_marks, toMark),
+    pages: raw.pages,
     vocabulary: mapValues(raw.vocabulary, toTerm),
     stats: mapValues(raw.stats, toStats),
     oxStats: mapValues(raw.ox_stats, toOxStats),
@@ -203,6 +207,15 @@ export async function putChoiceMark(choiceKey: string, count: number): Promise<Q
   return toMark(
     await learnerRequest<WireMark>(choiceMarkPath(choiceKey), { method: 'PUT', body: JSON.stringify({ count }) }),
   )
+}
+
+/** Note the textbook page of a question (replaces the earlier one); clearing it is `deletePage`. */
+export async function putPage(questionId: string, page: string): Promise<void> {
+  await learnerRequest(`/pages/${questionId}`, { method: 'PUT', body: JSON.stringify({ page }) })
+}
+
+export function deletePage(questionId: string): Promise<void> {
+  return learnerRequest(`/pages/${questionId}`, { method: 'DELETE' })
 }
 
 export function deleteChoiceMark(choiceKey: string): Promise<void> {

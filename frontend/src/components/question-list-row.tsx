@@ -1,5 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { QuestionChoiceReadout } from '@/components/question-choice-readout'
+import { QuestionPageMemo } from '@/components/question-page-memo'
 import { QuestionMarkerBox } from '@/components/question-marker-box'
 import { QuestionStem } from '@/components/question-stem'
 import { previewStem } from '@/lib/question-preview'
@@ -34,6 +35,7 @@ export function QuestionListRow({ question, stats, mark, expanded = false }: Que
         </a>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <QuestionMarkerBox questionId={question.id} />
+          <QuestionPageMemo questionId={question.id} />
           {stats && stats.attempts > 0 && <Badge variant="outline">풀이 {stats.attempts}회</Badge>}
           {stats && stats.wrong > 0 && <Badge variant="secondary">오답 {stats.wrong}회</Badge>}
           {streak >= autoMarkStreak && <Badge variant="destructive">연속 {streak}회 오답</Badge>}

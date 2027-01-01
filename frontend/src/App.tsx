@@ -5,6 +5,7 @@ import { MiniTestPage } from '@/features/mini-test'
 import { PageNotesPage } from '@/features/page-notes'
 import { OxQuizPage } from '@/features/ox-quiz'
 import type { MiniTestScope } from '@/features/mini-test/utils/build-mini-test'
+import { SettingsPage } from '@/features/settings'
 import { QuestionListPage } from '@/features/question-list'
 import { TermSelectionButton, VocabularyPage } from '@/features/vocabulary'
 import { WrongNotesPage } from '@/features/wrong-notes'
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: '#/wrong-notes', path: '/wrong-notes', label: '오답노트' },
   { href: '#/pages', path: '/pages', label: '교재 페이지' },
   { href: '#/vocabulary', path: '/vocabulary', label: '단어장' },
+  { href: '#/settings', path: '/settings', label: '설정' },
   { href: '#/admin', path: '/admin', label: '관리' },
 ]
 
@@ -57,6 +59,8 @@ function renderPage(path: string, query: URLSearchParams) {
       return <PageNotesPage />
     case '/vocabulary':
       return <VocabularyPage />
+    case '/settings':
+      return <SettingsPage />
     case '/admin':
       return <AdminPage />
     default:

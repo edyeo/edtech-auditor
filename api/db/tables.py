@@ -86,6 +86,15 @@ choice_marks = Table(
     Column("marked_at", DateTime(timezone=True), nullable=False),
 )
 
+question_pages = Table(
+    "question_pages",
+    metadata,
+    Column("learner_id", UUID(as_uuid=True), primary_key=True),
+    Column("question_id", Text, primary_key=True),
+    Column("page", Text, nullable=False),
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+
 vocabulary_terms = Table(
     "vocabulary_terms",
     metadata,

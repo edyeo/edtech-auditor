@@ -13,6 +13,7 @@ from api.db.tables import (
     ox_statement_marks,
     ox_statement_stats,
     question_marks,
+    question_pages,
     question_stats,
     review_states,
     vocabulary_images,
@@ -139,6 +140,12 @@ class LearnerRepository:
             for r in rows
         }
 
+    async def get_pages(self, learner_id: UUID) -> dict[str, str]:
+        rows = await self._session.execute(
+            select(question_pages.c.question_id, question_pages.c.page).where(question_pages.c.learner_id == learner_id)
+        )
+        return {r.question_id: r.page for r in rows}
+
     async def get_review(self, learner_id: UUID) -> dict[str, ReviewState]:
         rows = await self._session.execute(select(review_states).where(review_states.c.learner_id == learner_id))
         return {
@@ -194,7 +201,7 @@ class LearnerRepository:
 
     async def has_any_data(self, learner_id: UUID) -> bool:
         for table in (
-            question_marks, question_stats, review_states, mini_test_records, ox_statement_stats, ox_statement_marks, choice_marks, vocabulary_terms
+            question_marks, question_stats, review_states, mini_test_records, ox_statement_stats, ox_statement_marks, choice_marks, vocabulary_terms, question_pages
         ):
             count = await self._session.scalar(
                 select(func.count()).select_from(table).where(table.c.learner_id == learner_id)
@@ -299,6 +306,23 @@ class LearnerRepository:
         ).returning(choice_marks.c.marked_at, choice_marks.c.mark_count)
         row = (await self._session.execute(stmt)).one()
         return MarkOut(marked_at=row.marked_at, source="manual", count=row.mark_count)
+
+    async def set_page(self, learner_id: UUID, question_id: str, page: str) -> None:
+        now = datetime.now(UTC)
+        stmt = insert(question_pages).values(learner_id=learner_id, question_id=question_id, page=page, updated_at=now)
+        await self._session.execute(
+            stmt.on_conflict_do_update(
+                index_elements=[question_pages.c.learner_id, question_pages.c.question_id],
+                set_={"page": page, "updated_at": now},
+            )
+        )
+
+    async def remove_page(self, learner_id: UUID, question_id: str) -> None:
+        await self._session.execute(
+            delete(question_pages).where(
+                question_pages.c.learner_id == learner_id, question_pages.c.question_id == question_id
+            )
+        )
 
     async def remove_choice_mark(self, learner_id: UUID, question_id: str, choice_index: int) -> None:
         await self._session.execute(

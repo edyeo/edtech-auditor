@@ -25,6 +25,23 @@ class SetMarkRequest(BaseModel):
     count: int = Field(ge=1, le=MAX_MARK_COUNT)
 
 
+MAX_PAGE_LENGTH = 50
+"""Longest textbook page note; also the CHECK on question_pages.page."""
+
+
+class SetPageRequest(BaseModel):
+    page: str
+    """Free text ("30", "12-15", "p.30, 45", a chapter name); surrounding spaces are dropped, empty is refused."""
+
+    @field_validator("page")
+    @classmethod
+    def _normalize(cls, value: str) -> str:
+        value = value.strip()
+        if not 1 <= len(value) <= MAX_PAGE_LENGTH:
+            raise ValueError(f"page must be 1-{MAX_PAGE_LENGTH} characters")
+        return value
+
+
 MAX_VOCABULARY_TERMS = 500
 MAX_TERM_LENGTH = 100
 MAX_MEMO_LENGTH = 20000
@@ -140,6 +157,8 @@ class LearnerState(BaseModel):
     """Saved words keyed by their lower-cased term."""
     choice_marks: dict[str, MarkOut]
     """Markers on single answer choices, keyed "question_id#choice_index"; separate from `marks` and `ox_marks`."""
+    pages: dict[str, str]
+    """The textbook page noted per question (문제별 메모), keyed by question id; a question has at most one."""
 
 
 MAX_ATTEMPTS_PER_BATCH = 200

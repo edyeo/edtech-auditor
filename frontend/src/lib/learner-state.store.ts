@@ -2,6 +2,7 @@ import { createStore } from '@/lib/create-store'
 import type {
   MiniTestRecord,
   OxStatsMap,
+  QuestionPageMap,
   QuestionMarkMap,
   QuestionStatsMap,
   ReviewStateMap,
@@ -24,6 +25,8 @@ export type LearnerState = {
   oxMarks: QuestionMarkMap
   /** Markers on single answer choices, keyed "question_id#choice_index"; separate from `marks` and `oxMarks`. */
   choiceMarks: QuestionMarkMap
+  /** Textbook page noted per question (문제별 메모), keyed by question id. */
+  pages: QuestionPageMap
   /** Words saved from the questions, highlighted wherever they appear. */
   vocabulary: VocabularyMap
   stats: QuestionStatsMap
@@ -41,6 +44,7 @@ export const INITIAL_LEARNER_STATE: LearnerState = {
   marks: {},
   oxMarks: {},
   choiceMarks: {},
+  pages: {},
   vocabulary: {},
   stats: {},
   oxStats: {},

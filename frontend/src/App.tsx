@@ -2,6 +2,7 @@ import { AdminPage } from '@/features/admin'
 import { AccountBar, AuthGate } from '@/features/auth'
 import { StudyListPage } from '@/features/exam'
 import { MiniTestPage } from '@/features/mini-test'
+import { PageNotesPage } from '@/features/page-notes'
 import { OxQuizPage } from '@/features/ox-quiz'
 import type { MiniTestScope } from '@/features/mini-test/utils/build-mini-test'
 import { QuestionListPage } from '@/features/question-list'
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: '#/mini-test', path: '/mini-test', label: '미니 테스트' },
   { href: '#/ox', path: '/ox', label: 'O/X 퀴즈' },
   { href: '#/wrong-notes', path: '/wrong-notes', label: '오답노트' },
+  { href: '#/pages', path: '/pages', label: '교재 페이지' },
   { href: '#/vocabulary', path: '/vocabulary', label: '단어장' },
   { href: '#/admin', path: '/admin', label: '관리' },
 ]
@@ -51,6 +53,8 @@ function renderPage(path: string, query: URLSearchParams) {
       return <OxQuizPage />
     case '/wrong-notes':
       return <WrongNotesPage />
+    case '/pages':
+      return <PageNotesPage />
     case '/vocabulary':
       return <VocabularyPage />
     case '/admin':

@@ -11,7 +11,7 @@ type QuestionPageMemoProps = {
   className?: string
 }
 
-/** A field for the textbook page note of one question (any text); saves on blur or Enter, empty removes the note. Its height can be dragged taller. */
+/** A field for the textbook page note of one question (any text, several lines allowed); saves when the field loses focus, empty removes the note. Its height can be dragged taller. */
 export function QuestionPageMemo({ questionId, className }: QuestionPageMemoProps) {
   const { pages, setPage } = useQuestionPages()
   const saved = pages[questionId] ?? null
@@ -32,13 +32,9 @@ export function QuestionPageMemo({ questionId, className }: QuestionPageMemoProp
       placeholder="페이지 메모"
       className={cn('field-sizing-fixed min-h-20 w-48 max-w-full resize-y', className)}
       value={text}
-      onChange={(e) => setDraft(e.target.value.replace(/\n/g, ' '))}
+      onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault() // one line of text: Enter saves instead of breaking the line
-          e.currentTarget.blur()
-        }
         if (e.key === 'Escape') setDraft(null)
       }}
     />

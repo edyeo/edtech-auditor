@@ -34,7 +34,7 @@ export function PageNotesPage() {
         ) : (
           groups.map((group) => (
             <section key={group.page} aria-labelledby={`page-${group.page}`}>
-              <h2 id={`page-${group.page}`} className="border-b pb-1 text-sm font-semibold">
+              <h2 id={`page-${group.page}`} className="border-b pb-1 text-sm font-semibold whitespace-pre-line">
                 {group.page} <span className="font-normal text-muted-foreground">({group.questions.length}문제)</span>
               </h2>
               <ul>

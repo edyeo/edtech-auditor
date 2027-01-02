@@ -29,7 +29,7 @@ export function PageNotesPage() {
           <p className="py-6 text-center text-sm text-muted-foreground">불러오는 중...</p>
         ) : groups.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            아직 페이지를 적어 둔 문제가 없습니다. 문제 목록이나 문제 화면의 &lsquo;교재 p.&rsquo; 칸에 페이지 번호(예: 30, 12-15)나 단원명을 입력해 보세요.
+            아직 페이지를 적어 둔 문제가 없습니다. 문제 목록이나 학습 화면의 페이지 메모 칸에 페이지 번호(예: 30, 12-15)나 단원명을 입력해 보세요.
           </p>
         ) : (
           groups.map((group) => (

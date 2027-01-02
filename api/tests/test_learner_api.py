@@ -437,6 +437,14 @@ async def test_a_question_keeps_one_page_that_can_be_changed_and_cleared(client,
     assert state["pages"] == {Q2: "p.30, 45"}
 
 
+async def test_a_page_note_can_have_several_lines(client, learner):
+    saved = (await put_page(client, learner, Q1, "\n p.30\n12-15 \n")).json()
+    assert saved == {"page": "p.30\n12-15"}  # outer whitespace dropped, inner line break kept
+    state = (await client.get("/api/learner/state", headers=learner)).json()
+    assert state["pages"][Q1] == "p.30\n12-15"
+    assert (await put_page(client, learner, Q1, "a\n" * 26)).status_code == 422  # line breaks count towards the 50
+
+
 async def test_pages_belong_to_one_account(client):
     alice = {"Authorization": f"Bearer {access_token()}"}
     bob = {"Authorization": f"Bearer {access_token()}"}

@@ -17,9 +17,9 @@ export function QuestionWithMemo({ questionId, children }: QuestionWithMemoProps
   return (
     <div className="flex w-full flex-col gap-3 md:flex-row md:items-start">
       <div className="min-w-0 flex-1">{children}</div>
-      <Card size="sm" className="w-full md:sticky md:top-4 md:w-44 md:shrink-0">
+      <Card size="sm" className="w-full md:sticky md:top-4 md:w-56 md:shrink-0">
         <CardContent>
-          <QuestionPageMemo questionId={questionId} />
+          <QuestionPageMemo questionId={questionId} className="w-full" />
         </CardContent>
       </Card>
     </div>
